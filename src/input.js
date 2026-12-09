@@ -4,6 +4,18 @@ import path from 'node:path';
 import { problem } from './report.js';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
+
+export function localPath(value) {
+  const resolved = path.resolve(value);
+  for (const candidate of [value, resolved]) {
+    const normalized = candidate.replaceAll('\\', '/');
+    if (/^[a-z][a-z\d+.-]*:\/\//i.test(candidate) || (normalized.startsWith('//') && !/^\/\/\?\/[a-z]:\//i.test(normalized))) {
+      throw problem('unsupported', 'Only local paths are supported; URLs and UNC shares are not.');
+    }
+  }
+  return resolved;
+}
+
 const supported = new Set([
   'KHR_draco_mesh_compression', 'KHR_texture_basisu', 'KHR_lights_punctual',
   'KHR_materials_anisotropy', 'KHR_materials_clearcoat', 'KHR_materials_diffuse_roughness',
@@ -15,8 +27,7 @@ const supported = new Set([
 ]);
 
 export async function readInput(input, report) {
-  if (/^[a-z][a-z\d+.-]*:\/\//i.test(input)) throw problem('unsupported', 'Only local self-contained .glb files are supported.');
-  report.input.path = path.resolve(input);
+  report.input.path = localPath(input);
   const info = await stat(report.input.path);
   if (!info.isFile()) throw problem('unsupported', 'Input must be a regular GLB file.');
   report.input.bytes = info.size;

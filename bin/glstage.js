@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import path from 'node:path';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { newReport, problem, writeReport } from '../src/report.js';
-import { readInput, sha256 } from '../src/input.js';
+import { readInput, sha256, localPath } from '../src/input.js';
 import { render } from '../src/run.js';
 
 const report = newReport();
@@ -17,7 +16,8 @@ try {
     report.message = args.values.help ? 'Usage: glstage <local.glb> [--out <new-or-empty-directory>]. Exit 0 pass; 1 content/load/render failure; 2 unsupported or environment inability. Install the pinned browser first: npx playwright install chromium --only-shell.' : report.tool.version;
   } else {
     if (args.positionals.length !== 1) throw problem('unsupported', 'Usage: glstage <local.glb> [--out <directory>].');
-    out = path.resolve(args.values.out ?? 'glstage-report');
+    localPath(args.positionals[0]);
+    out = localPath(args.values.out ?? 'glstage-report');
     await mkdir(out, { recursive: true });
     if ((await readdir(out)).length) { out = null; throw problem('environment', 'Output directory must be new or empty. Existing files were preserved.'); }
     const bytes = await readInput(args.positionals[0], report);
