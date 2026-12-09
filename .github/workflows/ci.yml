@@ -21,7 +21,13 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
       - run: npm pack --pack-destination test-output
-      - name: Install the tarball from the warmed npm cache
+      - name: Prepare tarball dependencies online
+        run: |
+          mkdir "$RUNNER_TEMP/glstage-online-bootstrap"
+          cd "$RUNNER_TEMP/glstage-online-bootstrap"
+          npm init -y
+          npm install "$GITHUB_WORKSPACE/test-output/glstage-0.1.0-preview.1.tgz"
+      - name: Install tarball offline in a fresh directory
         run: |
           mkdir test-output/installed
           cd test-output/installed
