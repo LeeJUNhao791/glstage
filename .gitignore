@@ -1,0 +1,4 @@
+node_modules/
+glstage-report/
+*.tgz
+test-output/

@@ -1,0 +1,30 @@
+{
+  "name": "glstage",
+  "version": "0.1.0-preview.1",
+  "description": "Offline, reproducible Chromium screenshots and runtime evidence for self-contained GLB assets.",
+  "type": "module",
+  "bin": {
+    "glstage": "bin/glstage.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test:feasibility": "node --test test/feasibility.test.js",
+    "install:browser": "playwright install chromium --only-shell"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "1.65.2",
+    "three": "0.187.0"
+  }
+}

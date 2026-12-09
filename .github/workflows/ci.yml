@@ -1,0 +1,35 @@
+name: validate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm test
+      - run: npm pack --pack-destination test-output
+      - name: Install the tarball from the warmed npm cache
+        run: |
+          mkdir test-output/installed
+          cd test-output/installed
+          npm init -y
+          npm install --offline ../glstage-0.1.0-preview.1.tgz
+          node node_modules/glstage/bin/glstage.js --version
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glstage-runtime-evidence
+          path: test-output

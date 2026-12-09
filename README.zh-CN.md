@@ -1,0 +1,61 @@
+# glstage
+
+用固定的无头 Chromium 和 Three.js 场景渲染本地自包含 GLB，输出 7 个方向的 PNG、JSON 结果和可离线打开的 HTML 报告。
+
+当前为 `0.1.0-preview.1` 预览版，不使用模型 API、付费服务或 LLM。[English](README.md)
+
+## 安装和运行
+
+需要 Node.js 22 及以上。从源码运行：
+
+```sh
+npm ci
+npm run install:browser
+node bin/glstage.js ./model.glb --out ./model-report
+```
+
+从尚未发布的安装包运行：
+
+```sh
+npm install /path/to/glstage-0.1.0-preview.1.tgz
+npx playwright install chromium --only-shell
+npx glstage ./model.glb --out ./model-report
+```
+
+安装浏览器需要联网；实际渲染只访问本次运行的本地服务、包内解码器和输入资产。CLI 不会自动下载浏览器。Linux 需安装系统依赖，可执行 `npx playwright install --with-deps chromium --only-shell`。可通过 `PLAYWRIGHT_BROWSERS_PATH` 指定浏览器保存位置，安装和运行时保持一致。
+
+输出目录须为新目录或空目录。输入不被修改。标准输出始终为同一结构的 JSON；`--help` 和 `--version` 也返回 JSON。输出目录不可写时，错误仍通过标准输出返回。
+
+## 结果含义
+
+| 退出码 | 状态 | 含义 |
+| --- | --- | --- |
+| 0 | `pass` | 本次限定范围内加载和 7 个视图完成，未捕获错误。 |
+| 1 | `fail` | 确认的内容、加载器、解码器或渲染错误。 |
+| 2 | `unable` | 输入不支持、浏览器/WebGL 不可用、超时、读写失败等，无法得出内容结论。 |
+
+目录中包含 `report.json`、`report.html` 和 `views/*.png`。HTML 无远程脚本、字体、样式或图片，保留相对位置即可离线查看。报告记录输入前后 SHA-256、工具/Node/系统/Chromium/Three.js 版本、浏览器可执行文件路径与哈希、renderer/vendor、启动配置、请求记录、控制台/页面/加载错误，以及截图哈希。
+
+Draco 单独记录**网格**解码，KTX2 单独记录**纹理**加载/转码；声明扩展不等于实际完成解码。错误来自真实加载路径，本地解码器资源不可用归为环境问题。
+
+## 固定条件与限制
+
+- 锁定 Playwright `1.65.2` 和 Three.js `0.187.0`，使用配套 Chromium 和明确指定的 SwiftShader 软件渲染。**不代表物理 GPU 兼容性验证**。
+- 640×640、设备缩放 1、sRGB、`#eeeeee` 背景、固定半球/主/补光、45°透视相机，按场景边界统一取景。
+- 前后左右上下及等轴视角。glTF Y 轴向上，正面为 +Z；停在初始姿态。资产自带灯光与相机不用于报告场景。
+- 仅支持本地 glTF 2.0 `.glb`，buffer/image 必须自包含。允许嵌入 `data:`，不允许外部文件和 URL。暂不支持 Meshopt 压缩，最大输入 128 MiB。
+- 不支持的必需扩展返回 `unable`；未知可选扩展提示风险。此工具不代替完整 glTF 结构验证器。
+- 无基线的像素统计仅为风险提示，黑色、无纹理、透明或低对比材质不会仅因外观统计而失败。没有可渲染几何的场景属于内容失败。
+- `pass` 不保证作者预期外观、全部 shader/材质问题、动画播放、真实尺寸、其他引擎/浏览器、移动设备或硬件驱动表现。场景没有环境贴图，反射/透射材质可能与作者预期展示不同。
+- 浏览器网络被限制到单次运行的本地源与嵌入资源，服务只暴露允许的包内资源和资产字节。预览版不提供面向恶意资产的安全隔离能力。
+
+## 开发
+
+```sh
+npm test
+npm pack
+```
+
+测试执行真实 Chromium，覆盖黑色无纹理模型、损坏输入、不支持资源/扩展、浏览器缺失，以及真实 Draco/KTX2 加载路径的损坏二进制。测试 fixture 为合成数据，不能代表真实资产覆盖率。外部验证包保留真实来源资产及许可，npm 包不附带模型。
+
+源码采用 MIT；依赖保留各自许可。
