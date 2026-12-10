@@ -50,6 +50,8 @@ The directory contains `report.json`, `report.html`, and `views/*.png`. The HTML
 - A pass does not verify intended appearance, every shader/material problem, animation playback, physical dimensions, other browsers/engines, mobile devices, or hardware drivers. Fixed lighting has no environment map, so some reflective/transmissive assets can appear different from their intended presentation.
 - The network guard blocks all origins except the per-run loopback origin and embedded resources. Only allowlisted package resources and asset bytes are served. Do not expose this service to a network. This preview is not a security sandbox for hostile or oversized assets.
 
+[Real GLB trial and reproduction steps](docs/real-asset-trial.md).
+
 ## Development
 
 ```sh
