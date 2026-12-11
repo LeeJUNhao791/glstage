@@ -1,8 +1,16 @@
 # glstage
 
+[![CI](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/glstage?include_prereleases)](https://github.com/LeeJUNhao791/glstage/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 用固定的无头 Chromium 和 Three.js 场景渲染本地自包含 GLB，输出 7 个方向的 PNG、JSON 结果和可离线打开的 HTML 报告。
 
 当前为 `0.1.0-preview.1` 预览版，不使用模型 API、付费服务或 LLM。[English](README.md)
+
+![glstage 本地 CLI 边界、固定无头 Chromium + Three.js 场景、7 视图离线报告结构与三态退出码示意图](docs/assets/glstage-demo.svg)
+
+*示意图：展示 CLI 流程、固定场景条件、离线报告目录结构与三态退出码（非实机渲染截图）。*
 
 ## 安装和运行
 
@@ -61,4 +69,4 @@ npm pack
 
 测试执行真实 Chromium，覆盖黑色无纹理模型、损坏输入、不支持资源/扩展、浏览器缺失，以及真实 Draco/KTX2 加载路径的损坏二进制。测试 fixture 为合成数据，不能代表真实资产覆盖率。外部验证包保留真实来源资产及许可，npm 包不附带模型。
 
-源码采用 MIT；依赖保留各自许可。
+源码采用 MIT；依赖保留各自许可。参与贡献与安全边界说明见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [SECURITY.md](SECURITY.md)。

@@ -2,3 +2,8 @@ node_modules/
 glstage-report/
 *.tgz
 test-output/
+.env*
+.DS_Store
+Thumbs.db
+npm-debug.log*
+_validation/

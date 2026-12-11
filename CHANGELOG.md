@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added real GLB asset trial documentation and Windows reproduction steps (`docs/real-asset-trial.md`, `docs/real-asset-trial.zh-CN.md`).
+- Added CI, release, and MIT license badges plus an illustrative workflow/report overview (`docs/assets/glstage-demo.svg`) to `README.md` and `README.zh-CN.md`.
+- Added `CONTRIBUTING.md` and `SECURITY.md` documenting development setup, PR expectations, and explicit security boundaries.
+- Hardened `.gitignore` with `.env*`, `.DS_Store`, `Thumbs.db`, `npm-debug.log*`, and `_validation/`.
+
 ## 0.1.0-preview.1
 
 - Local self-contained GLB rendering with pinned Chromium/Three.js and seven fixed views.

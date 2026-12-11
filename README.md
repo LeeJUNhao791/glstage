@@ -1,8 +1,16 @@
 # glstage
 
+[![CI](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/glstage?include_prereleases)](https://github.com/LeeJUNhao791/glstage/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Render a local, self-contained GLB in a fixed headless Chromium + Three.js scene. Keep seven PNG views, a JSON result, and an HTML report that opens offline.
 
 Preview `0.1.0-preview.1`. No model service, API key, paid model, or LLM is used. [中文说明](README.zh-CN.md).
+
+![Illustrative diagram of the glstage local CLI guardrails, fixed headless Chromium + Three.js scene, seven-view offline report bundle, and 3-state exit contract](docs/assets/glstage-demo.svg)
+
+*Illustrative overview of the CLI flow, fixed scene boundaries, offline report bundle, and 3-state exit contract.*
 
 ## Install and run
 
@@ -61,4 +69,4 @@ npm pack
 
 Tests execute real Chromium, including black untextured geometry, malformed input, unsupported references/extensions, absent browser, and corrupted Draco/KTX2 binary data. Test fixtures are synthetic and do not claim to represent real-world asset coverage. Independent sourced-asset evidence belongs in the external validation bundle, not in the npm package.
 
-Source is MIT licensed. Dependencies retain their own licenses. No model files are bundled in the published package.
+Source is MIT licensed. Dependencies retain their own licenses. No model files are bundled in the published package. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
