@@ -4,7 +4,8 @@
   "description": "Offline, reproducible Chromium screenshots and runtime evidence for self-contained GLB assets.",
   "type": "module",
   "bin": {
-    "glstage": "bin/glstage.js"
+    "glstage": "bin/glstage.js",
+    "glstage-diff": "bin/glstage-diff.js"
   },
   "files": [
     "bin",

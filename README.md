@@ -44,6 +44,18 @@ Use a new or empty output directory. The CLI does not modify the input. Standard
 
 The directory contains `report.json`, `report.html`, and `views/*.png`. The HTML uses relative image paths and no remote scripts, styles, fonts, or images. Keep these files together. Reports include the input SHA-256 before/after, tool/Node/OS/Chromium/Three.js versions, executable path and hash, renderer/vendor identity, launch settings, request evidence, console/page/load errors, and screenshot hashes.
 
+### Offline 7-view PR comparison (`glstage-diff`)
+
+Compare two existing `glstage` report directories offline without launching Chromium:
+
+```sh
+node bin/glstage-diff.js ./before-report ./after-report --out ./diff-report
+# or after install:
+npx glstage-diff ./before-report ./after-report --out ./diff-report
+```
+
+`glstage-diff` is strictly read-only on inputs, create-only on `--out`, and enforces the same local-path / UNC guardrails as `glstage`. It writes deterministic, path-free `diff.json` and a GitHub PR-ready `pr-comment.md` comparing status, Draco/KTX2 decoder states, error/warning counts, all 7 view PNG SHA-256 hashes and pixel-stat deltas, plus structured `repair_hints` when the `after` report contains decoder, Meshopt, empty-geometry, or visual-risk findings.
+
 `decoders.draco` describes **mesh** decoding; `decoders.ktx2` describes **texture** loading/transcoding. Their statuses distinguish not used, pending, successful, and failed operations. An extension declaration alone does not prove decoding happened. Errors come from the actual loader/decoder path. Local decoder-resource failures are classified as environment failures.
 
 ## Fixed scene and boundaries

@@ -44,6 +44,18 @@ npx glstage ./model.glb --out ./model-report
 
 目录中包含 `report.json`、`report.html` 和 `views/*.png`。HTML 无远程脚本、字体、样式或图片，保留相对位置即可离线查看。报告记录输入前后 SHA-256、工具/Node/系统/Chromium/Three.js 版本、浏览器可执行文件路径与哈希、renderer/vendor、启动配置、请求记录、控制台/页面/加载错误，以及截图哈希。
 
+### 离线 7 视图 PR 对比（`glstage-diff`）
+
+无需启动 Chromium，即可离线对比两个已有的 `glstage` 报告目录：
+
+```sh
+node bin/glstage-diff.js ./before-report ./after-report --out ./diff-report
+# 或安装后执行：
+npx glstage-diff ./before-report ./after-report --out ./diff-report
+```
+
+`glstage-diff` 对输入目录严格只读，对 `--out` 仅允许新建目录，并沿用与 `glstage` 相同的本地路径 / UNC 校验。输出确定性、无主机路径泄漏的 `diff.json` 与可直接粘贴到 GitHub PR 的 `pr-comment.md`，对比状态、Draco/KTX2 解码状态、错误与警告计数、全部 7 个视图 PNG 的 SHA-256 与像素统计变化，并在 `after` 报告存在解码、Meshopt、空几何或视觉风险提示时生成结构化 `repair_hints`。
+
 Draco 单独记录**网格**解码，KTX2 单独记录**纹理**加载/转码；声明扩展不等于实际完成解码。错误来自真实加载路径，本地解码器资源不可用归为环境问题。
 
 ## 固定条件与限制
