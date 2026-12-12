@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-`glstage` is currently in preview (`0.1.0-preview.1`). Security fixes are applied to the `main` branch and included in subsequent releases.
+`glstage` is currently in preview (`0.1.0-preview.2`). Security fixes are applied to the `main` branch and included in subsequent releases.
 
 ## Security boundaries and threat model
 

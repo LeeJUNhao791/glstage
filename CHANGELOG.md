@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-preview.2 — 2026-12-12
 
 - Added offline 7-view PR comparison CLI `glstage-diff` (`bin/glstage-diff.js`, `src/diff.js`) with synthetic unit tests (`test/diff.test.js`), generating deterministic `diff.json` and GitHub PR-ready `pr-comment.md` with decoder/view SHA-256 diffs and structured `repair_hints`.
+- Reject missing or incompatible render identity/settings with `unable` when both comparison reports contain views; PNG hash changes alone are not visual defect findings.
 - Added real GLB asset trial documentation and Windows reproduction steps (`docs/real-asset-trial.md`, `docs/real-asset-trial.zh-CN.md`).
+- Include linked documentation, illustration, contribution and security notes in the npm tarball.
 - Added CI, release, and MIT license badges plus an illustrative workflow/report overview (`docs/assets/glstage-demo.svg`) to `README.md` and `README.zh-CN.md`.
 - Added `CONTRIBUTING.md` and `SECURITY.md` documenting development setup, PR expectations, and explicit security boundaries.
 - Hardened `.gitignore` with `.env*`, `.DS_Store`, `Thumbs.db`, `npm-debug.log*`, and `_validation/`.

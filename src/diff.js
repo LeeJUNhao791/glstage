@@ -1,5 +1,6 @@
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { localPath, sha256 } from './input.js';
 import { problem } from './report.js';
 
@@ -42,10 +43,17 @@ async function loadReportDir(dirPath, label) {
   if (!report || typeof report !== 'object' || Array.isArray(report)) {
     throw problem('content', `${label} report.json must be a JSON object.`, 2);
   }
+  if (report.schemaVersion !== 1 || report.tool?.name !== 'glstage'
+      || typeof report.tool?.version !== 'string' || !report.tool.version.trim()
+      || !['pass', 'fail', 'unable'].includes(report.status)
+      || report.exitCode !== { pass: 0, fail: 1, unable: 2 }[report.status]
+      || !Array.isArray(report.views)) {
+    throw problem('unsupported', `${label} report.json has an invalid glstage report identity, status or views structure.`);
+  }
 
   const viewsMap = new Map();
   const warnings = [];
-  const listedViews = Array.isArray(report.views) ? report.views : [];
+  const listedViews = report.views;
   for (const entry of listedViews) {
     if (!entry || typeof entry !== 'object' || typeof entry.name !== 'string') continue;
     const canonical = normalizeViewName(entry.name);
@@ -155,6 +163,46 @@ export async function compareReports(beforeDir, afterDir) {
   const before = await loadReportDir(beforeDir, 'before');
   const after = await loadReportDir(afterDir, 'after');
 
+  // View hashes need the same fixed renderer and scene to be comparable.
+  // A failed load with no views can still be compared for status/decoder recovery.
+  if (before.viewsMap.size && after.viewsMap.size) {
+    const identityFields = ['node', 'platform', 'arch', 'osRelease', 'playwright', 'three', 'browserVersion', 'browserRevision', 'browserExecutable', 'browserSha256', 'renderer', 'vendor', 'webgl'];
+    const invalid = identityFields.filter(field => [before.report, after.report].some(report => {
+      const value = report.environment?.[field];
+      return typeof value !== 'string' || !value.trim()
+        || (field === 'browserSha256' && !/^[a-f0-9]{64}$/i.test(value));
+    }));
+    if ([before.report, after.report].some(report => typeof report.environment?.softwareRenderer !== 'boolean')) invalid.push('softwareRenderer');
+    if ([before.report, after.report].some(report => !Array.isArray(report.environment?.browserCommandLine)
+        || !report.environment.browserCommandLine.length
+        || !report.environment.browserCommandLine.every(arg => typeof arg === 'string' && arg.trim()))) invalid.push('browserCommandLine');
+    if (invalid.length) {
+      throw problem('unsupported', `Missing or invalid render identity: ${invalid.join(', ')}.`);
+    }
+    // Executable paths and command lines contain installation/temporary paths.
+    const incompatible = identityFields.filter(field => field !== 'browserExecutable' && before.report.environment[field] !== after.report.environment[field]);
+    if (before.report.environment.softwareRenderer !== after.report.environment.softwareRenderer) incompatible.push('softwareRenderer');
+    if (before.report.tool.version !== after.report.tool.version) incompatible.push('tool.version');
+    if (incompatible.length) {
+      throw problem('unsupported', `Incompatible render identity: ${incompatible.join(', ')}.`);
+    }
+    const invalidSettings = [before.report.settings, after.report.settings].some(scene =>
+      !scene || typeof scene !== 'object' || Array.isArray(scene)
+      || !['width', 'height'].every(field => Number.isSafeInteger(scene[field]) && scene[field] > 0)
+      || !['deviceScaleFactor', 'cameraFov', 'framingMargin'].every(field => Number.isFinite(scene[field]) && scene[field] > 0)
+      || scene.cameraFov >= 180
+      || typeof scene.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(scene.background)
+      || scene.pose !== 'initial'
+      || !scene.lights || typeof scene.lights !== 'object' || Array.isArray(scene.lights)
+      || !['hemisphere', 'key', 'fill'].every(field => Number.isFinite(scene.lights[field]) && scene.lights[field] >= 0)
+      || !Array.isArray(scene.chromiumArgs) || !scene.chromiumArgs.length
+      || !scene.chromiumArgs.every(arg => typeof arg === 'string' && arg.trim().length > 0)
+    );
+    if (invalidSettings || !isDeepStrictEqual(before.report.settings, after.report.settings)) {
+      throw problem('unsupported', 'Missing, invalid or incompatible render settings.');
+    }
+  }
+
   const allViewNames = [...STANDARD_VIEWS];
   for (const name of [...before.viewsMap.keys(), ...after.viewsMap.keys()]) {
     if (!allViewNames.includes(name)) allViewNames.push(name);
@@ -199,10 +247,10 @@ export async function compareReports(beforeDir, afterDir) {
     });
   }
 
-  const beforeStatus = before.report.status ?? 'unable';
-  const afterStatus = after.report.status ?? 'unable';
-  const beforeExit = before.report.exitCode ?? 2;
-  const afterExit = after.report.exitCode ?? 2;
+  const beforeStatus = before.report.status;
+  const afterStatus = after.report.status;
+  const beforeExit = before.report.exitCode;
+  const afterExit = after.report.exitCode;
   const beforeAssetSha = before.report.input?.sha256Before ?? null;
   const afterAssetSha = after.report.input?.sha256Before ?? null;
   const beforeDraco = before.report.decoders?.draco?.status ?? 'not-used';

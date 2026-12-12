@@ -26,14 +26,15 @@ jobs:
           mkdir "$RUNNER_TEMP/glstage-online-bootstrap"
           cd "$RUNNER_TEMP/glstage-online-bootstrap"
           npm init -y
-          npm install "$GITHUB_WORKSPACE/test-output/glstage-0.1.0-preview.1.tgz"
+          npm install "$GITHUB_WORKSPACE/test-output/glstage-0.1.0-preview.2.tgz"
       - name: Install tarball offline in a fresh directory
         run: |
           mkdir test-output/installed
           cd test-output/installed
           npm init -y
-          npm install --offline ../glstage-0.1.0-preview.1.tgz
+          npm install --offline ../glstage-0.1.0-preview.2.tgz
           node node_modules/glstage/bin/glstage.js --version
+          node node_modules/glstage/bin/glstage-diff.js --version
       - uses: actions/upload-artifact@v4
         if: always()
         with:
