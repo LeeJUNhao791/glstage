@@ -169,8 +169,20 @@ export async function compareReports(beforeDir, afterDir) {
     if (incompatible.length) {
       throw problem('unsupported', `Missing or incompatible render identity: ${incompatible.join(', ')}.`);
     }
-    if (!before.report.settings || !after.report.settings || !isDeepStrictEqual(before.report.settings, after.report.settings)) {
-      throw problem('unsupported', 'Missing or incompatible render settings.');
+    const invalidSettings = [before.report.settings, after.report.settings].some(scene =>
+      !scene || typeof scene !== 'object' || Array.isArray(scene)
+      || !['width', 'height'].every(field => Number.isSafeInteger(scene[field]) && scene[field] > 0)
+      || !['deviceScaleFactor', 'cameraFov', 'framingMargin'].every(field => Number.isFinite(scene[field]) && scene[field] > 0)
+      || scene.cameraFov >= 180
+      || typeof scene.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(scene.background)
+      || scene.pose !== 'initial'
+      || !scene.lights || typeof scene.lights !== 'object' || Array.isArray(scene.lights)
+      || !['hemisphere', 'key', 'fill'].every(field => Number.isFinite(scene.lights[field]) && scene.lights[field] >= 0)
+      || !Array.isArray(scene.chromiumArgs) || !scene.chromiumArgs.length
+      || !scene.chromiumArgs.every(arg => typeof arg === 'string' && arg.trim().length > 0)
+    );
+    if (invalidSettings || !isDeepStrictEqual(before.report.settings, after.report.settings)) {
+      throw problem('unsupported', 'Missing, invalid or incompatible render settings.');
     }
   }
 

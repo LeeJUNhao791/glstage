@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { sha256 } from '../src/input.js';
 import { STANDARD_VIEWS } from '../src/diff.js';
+import { settings as fixedSettings } from '../src/report.js';
 
 const cli = fileURLToPath(new URL('../bin/glstage-diff.js', import.meta.url));
 const preload = new URL('./helpers/deny-unc-io.js', import.meta.url).href;
@@ -29,7 +30,7 @@ async function writeSyntheticReportDir(dir, {
   errors = [],
   warnings = [],
   environment = { node: 'v22.14.0', platform: 'win32', arch: 'x64', osRelease: 'test', playwright: '1.65.2', three: '0.187.0', browserVersion: '159.0.8154.6', browserRevision: '1255', browserSha256: 'a'.repeat(64), renderer: 'SwiftShader', vendor: 'Google Inc.', webgl: 'WebGL 2.0', softwareRenderer: true },
-  settings = { width: 640, height: 640, deviceScaleFactor: 1, background: '#eeeeee' },
+  settings = structuredClone(fixedSettings),
   includeViews = true,
   viewOverrides = {}
 } = {}) {
@@ -172,6 +173,8 @@ test('fail-to-pass transition tracks decoder recovery and added views', async ()
       assetTag: 'broken-draco',
       dracoStatus: 'failed',
       errors: [{ category: 'decoder', message: 'Draco decode error' }],
+      environment: {},
+      settings: {},
       includeViews: false
     });
     await writeSyntheticReportDir(afterDir, {
@@ -317,6 +320,91 @@ test('incompatible or missing render identity cannot produce a comparable view d
       assert.match(res.json.errors[0].message, /render identity|render settings/);
       await assert.rejects(stat(out), { code: 'ENOENT' });
     }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('incomplete fixed settings on both sides are unable before output creation', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-settings-missing-'));
+  try {
+    const cases = [{ label: 'empty', settings: {} }];
+    for (const field of Object.keys(fixedSettings)) {
+      const settings = structuredClone(fixedSettings);
+      delete settings[field];
+      cases.push({ label: field, settings });
+    }
+    for (const field of Object.keys(fixedSettings.lights)) {
+      const settings = structuredClone(fixedSettings);
+      delete settings.lights[field];
+      cases.push({ label: `lights-${field}`, settings });
+    }
+    for (const { label, settings } of cases) {
+      const beforeDir = path.join(root, `${label}-before`);
+      const afterDir = path.join(root, `${label}-after`);
+      const out = path.join(root, `${label}-out`);
+      await writeSyntheticReportDir(beforeDir, { settings });
+      await writeSyntheticReportDir(afterDir, { settings });
+      const original = await readFile(path.join(beforeDir, 'report.json'));
+      const res = runDiff([beforeDir, afterDir, '--out', out]);
+      assert.equal(res.status, 2, label);
+      assert.equal(res.json.status, 'unable', label);
+      assert.match(res.json.errors[0].message, /render settings/, label);
+      await assert.rejects(stat(out), { code: 'ENOENT' });
+      assert.deepEqual(await readFile(path.join(beforeDir, 'report.json')), original);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('invalid fixed setting values on both sides are unable', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-settings-invalid-'));
+  try {
+    const cases = [
+      { width: 0 }, { height: 640.5 }, { deviceScaleFactor: -1 },
+      { background: null }, { background: 'not-a-color' },
+      { cameraFov: 0 }, { cameraFov: 180 }, { cameraFov: '45' },
+      { framingMargin: 0 }, { pose: 'animated' },
+      { lights: { hemisphere: -1, key: 3, fill: 1.5 } },
+      { lights: { hemisphere: 2, key: null, fill: 1.5 } },
+      { lights: { hemisphere: 2, key: 3, fill: '1.5' } },
+      { chromiumArgs: [] }, { chromiumArgs: [false] }, { chromiumArgs: [''] }
+    ];
+    for (const [index, invalid] of cases.entries()) {
+      const settings = { ...structuredClone(fixedSettings), ...invalid };
+      const beforeDir = path.join(root, `before-${index}`);
+      const afterDir = path.join(root, `after-${index}`);
+      const out = path.join(root, `out-${index}`);
+      await writeSyntheticReportDir(beforeDir, { settings });
+      await writeSyntheticReportDir(afterDir, { settings });
+      const res = runDiff([beforeDir, afterDir, '--out', out]);
+      assert.equal(res.status, 2, JSON.stringify(invalid));
+      assert.equal(res.json.status, 'unable');
+      await assert.rejects(stat(out), { code: 'ENOENT' });
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('matching complete legal settings remain comparable regardless of object key order', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-settings-valid-'));
+  try {
+    const settings = {
+      ...structuredClone(fixedSettings), width: 800, height: 480, deviceScaleFactor: 2,
+      background: '#000000', cameraFov: 60, framingMargin: 1.5,
+      lights: { hemisphere: 0, key: 3, fill: 0 }
+    };
+    const reordered = Object.fromEntries(Object.entries(settings).reverse());
+    reordered.lights = Object.fromEntries(Object.entries(settings.lights).reverse());
+    const beforeDir = path.join(root, 'before');
+    const afterDir = path.join(root, 'after');
+    await writeSyntheticReportDir(beforeDir, { settings });
+    await writeSyntheticReportDir(afterDir, { settings: reordered });
+    const res = runDiff([beforeDir, afterDir, '--out', path.join(root, 'out')]);
+    assert.equal(res.status, 0);
+    assert.equal(res.json.diff.summary.unchangedViews, 7);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
