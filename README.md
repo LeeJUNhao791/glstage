@@ -6,7 +6,7 @@
 
 Render a local, self-contained GLB in a fixed headless Chromium + Three.js scene. Keep seven PNG views, a JSON result, and an HTML report that opens offline.
 
-Preview `0.1.0-preview.1`. No model service, API key, paid model, or LLM is used. [中文说明](README.zh-CN.md).
+Preview `0.1.0-preview.2`. No model service, API key, paid model, or LLM is used. [中文说明](README.zh-CN.md).
 
 ![Illustrative diagram of the glstage local CLI guardrails, fixed headless Chromium + Three.js scene, seven-view offline report bundle, and 3-state exit contract](docs/assets/glstage-demo.svg)
 
@@ -25,7 +25,7 @@ node bin/glstage.js ./model.glb --out ./model-report
 For an unpublished tarball:
 
 ```sh
-npm install /path/to/glstage-0.1.0-preview.1.tgz
+npm install /path/to/glstage-0.1.0-preview.2.tgz
 npx playwright install chromium --only-shell
 npx glstage ./model.glb --out ./model-report
 ```

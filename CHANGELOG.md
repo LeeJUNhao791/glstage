@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-preview.2 — 2026-12-12
 
 - Added offline 7-view PR comparison CLI `glstage-diff` (`bin/glstage-diff.js`, `src/diff.js`) with synthetic unit tests (`test/diff.test.js`), generating deterministic `diff.json` and GitHub PR-ready `pr-comment.md` with decoder/view SHA-256 diffs and structured `repair_hints`.
 - Added real GLB asset trial documentation and Windows reproduction steps (`docs/real-asset-trial.md`, `docs/real-asset-trial.zh-CN.md`).

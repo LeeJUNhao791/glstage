@@ -6,7 +6,7 @@
 
 用固定的无头 Chromium 和 Three.js 场景渲染本地自包含 GLB，输出 7 个方向的 PNG、JSON 结果和可离线打开的 HTML 报告。
 
-当前为 `0.1.0-preview.1` 预览版，不使用模型 API、付费服务或 LLM。[English](README.md)
+当前为 `0.1.0-preview.2` 预览版，不使用模型 API、付费服务或 LLM。[English](README.md)
 
 ![glstage 本地 CLI 边界、固定无头 Chromium + Three.js 场景、7 视图离线报告结构与三态退出码示意图](docs/assets/glstage-demo.svg)
 
@@ -25,7 +25,7 @@ node bin/glstage.js ./model.glb --out ./model-report
 从尚未发布的安装包运行：
 
 ```sh
-npm install /path/to/glstage-0.1.0-preview.1.tgz
+npm install /path/to/glstage-0.1.0-preview.2.tgz
 npx playwright install chromium --only-shell
 npx glstage ./model.glb --out ./model-report
 ```

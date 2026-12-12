@@ -51,7 +51,7 @@ async function writeSyntheticReportDir(dir, {
   const assetSha = sha256(Buffer.from(assetTag, 'utf8'));
   const report = {
     schemaVersion: 1,
-    tool: { name: 'glstage', version: '0.1.0-preview.1' },
+    tool: { name: 'glstage', version: '0.1.0-preview.2' },
     status,
     exitCode,
     input: { path: path.join(dir, 'PRIVATE_model.glb'), bytes: 1024, sha256Before: assetSha, sha256After: assetSha, unchanged: true },
