@@ -29,7 +29,7 @@ async function writeSyntheticReportDir(dir, {
   ktx2Status = 'not-used',
   errors = [],
   warnings = [],
-  environment = { node: 'v22.14.0', platform: 'win32', arch: 'x64', osRelease: 'test', playwright: '1.65.2', three: '0.187.0', browserVersion: '159.0.8154.6', browserRevision: '1255', browserSha256: 'a'.repeat(64), renderer: 'SwiftShader', vendor: 'Google Inc.', webgl: 'WebGL 2.0', softwareRenderer: true },
+  environment = { node: 'v22.14.0', platform: 'win32', arch: 'x64', osRelease: 'test', playwright: '1.65.2', three: '0.187.0', browserVersion: '159.0.8154.6', browserRevision: '1255', browserExecutable: '/synthetic/chromium', browserCommandLine: ['/synthetic/chromium', '--headless'], browserSha256: 'a'.repeat(64), renderer: 'SwiftShader', vendor: 'Google Inc.', webgl: 'WebGL 2.0', softwareRenderer: true },
   settings = structuredClone(fixedSettings),
   includeViews = true,
   viewOverrides = {}
@@ -405,6 +405,119 @@ test('matching complete legal settings remain comparable regardless of object ke
     const res = runDiff([beforeDir, afterDir, '--out', path.join(root, 'out')]);
     assert.equal(res.status, 0);
     assert.equal(res.json.diff.summary.unchangedViews, 7);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('invalid render identity values on both sides are unable', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-identity-invalid-'));
+  try {
+    const beforeDir = path.join(root, 'before');
+    const afterDir = path.join(root, 'after');
+    const base = await writeSyntheticReportDir(beforeDir);
+    await writeSyntheticReportDir(afterDir);
+    const cases = [];
+    for (const field of Object.keys(base.environment).filter(field => field !== 'softwareRenderer')) {
+      for (const value of [undefined, '', ' ', 123]) cases.push({ field, value });
+    }
+    cases.push(
+      { field: 'browserSha256', value: 'g'.repeat(64) },
+      { field: 'browserSha256', value: 'a'.repeat(63) },
+      { field: 'softwareRenderer', value: 'true' },
+      { field: 'softwareRenderer', value: 1 },
+      { field: 'softwareRenderer', value: null },
+      { field: 'browserCommandLine', value: [] },
+      { field: 'browserCommandLine', value: [false] }
+    );
+    for (const [index, { field, value }] of cases.entries()) {
+      const report = structuredClone(base);
+      if (value === undefined) delete report.environment[field];
+      else report.environment[field] = value;
+      const raw = JSON.stringify(report);
+      for (const dir of [beforeDir, afterDir]) await writeFile(path.join(dir, 'report.json'), raw);
+      const out = path.join(root, `out-${index}`);
+      const res = runDiff([beforeDir, afterDir, '--out', out]);
+      assert.equal(res.status, 2, `${field}=${JSON.stringify(value)}`);
+      assert.equal(res.json.status, 'unable');
+      assert.match(res.json.errors[0].message, /render identity/);
+      await assert.rejects(stat(out), { code: 'ENOENT' });
+      for (const dir of [beforeDir, afterDir]) assert.equal(await readFile(path.join(dir, 'report.json'), 'utf8'), raw);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('invalid report envelopes are unable even without views', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-report-invalid-'));
+  try {
+    const beforeDir = path.join(root, 'before');
+    const afterDir = path.join(root, 'after');
+    const base = await writeSyntheticReportDir(beforeDir, { status: 'unable', exitCode: 2, includeViews: false });
+    await writeSyntheticReportDir(afterDir, { status: 'unable', exitCode: 2, includeViews: false });
+    const cases = [{}];
+    for (const field of ['schemaVersion', 'tool', 'status', 'exitCode', 'views']) {
+      const report = structuredClone(base);
+      delete report[field];
+      cases.push(report);
+    }
+    cases.push(
+      { ...base, schemaVersion: '1' }, { ...base, schemaVersion: 2 },
+      { ...base, tool: { name: 'another-tool', version: '0.1.0' } },
+      { ...base, tool: { name: 'glstage', version: '' } },
+      { ...base, tool: { name: 'glstage', version: ' ' } },
+      { ...base, tool: { name: 'glstage', version: 2 } },
+      { ...base, tool: { name: 'glstage' } },
+      { ...base, tool: { version: '0.1.0' } },
+      { ...base, status: 'unknown' }, { ...base, exitCode: '2' },
+      { ...base, exitCode: 0 }, { ...base, views: {} }
+    );
+    for (const [index, report] of cases.entries()) {
+      for (const dir of [beforeDir, afterDir]) await writeFile(path.join(dir, 'report.json'), JSON.stringify(report));
+      const out = path.join(root, `out-${index}`);
+      const res = runDiff([beforeDir, afterDir, '--out', out]);
+      assert.equal(res.status, 2, JSON.stringify(report));
+      assert.equal(res.json.status, 'unable');
+      assert.match(res.json.errors[0].message, /glstage report/);
+      await assert.rejects(stat(out), { code: 'ENOENT' });
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('boolean false identity and complete no-view inability reports remain supported', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-identity-valid-'));
+  try {
+    const beforeDir = path.join(root, 'before');
+    const afterDir = path.join(root, 'after');
+    const report = await writeSyntheticReportDir(beforeDir);
+    report.environment.softwareRenderer = false;
+    await writeFile(path.join(beforeDir, 'report.json'), JSON.stringify(report));
+    await writeSyntheticReportDir(afterDir, { environment: report.environment });
+    const same = runDiff([beforeDir, afterDir, '--out', path.join(root, 'same')]);
+    assert.equal(same.status, 0);
+    assert.equal(same.json.diff.summary.unchangedViews, 7);
+
+    const after = structuredClone(report);
+    after.environment.softwareRenderer = true;
+    await writeFile(path.join(afterDir, 'report.json'), JSON.stringify(after));
+    assert.equal(runDiff([beforeDir, afterDir, '--out', path.join(root, 'different-bool')]).status, 2);
+    after.environment.softwareRenderer = false;
+    after.tool.version = '0.1.0-preview.1';
+    await writeFile(path.join(afterDir, 'report.json'), JSON.stringify(after));
+    assert.equal(runDiff([beforeDir, afterDir, '--out', path.join(root, 'different-version')]).status, 2);
+
+    const unableDir = path.join(root, 'unable');
+    await writeSyntheticReportDir(unableDir, {
+      status: 'unable', exitCode: 2, environment: {}, settings: {}, includeViews: false,
+      errors: [{ category: 'environment', message: 'Synthetic unavailable browser' }]
+    });
+    const recovery = runDiff([unableDir, beforeDir, '--out', path.join(root, 'recovery')]);
+    assert.equal(recovery.status, 0);
+    assert.equal(recovery.json.diff.status.transition, 'unable -> pass');
+    assert.equal(recovery.json.diff.summary.addedViews, 7);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
