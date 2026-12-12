@@ -56,6 +56,8 @@ npx glstage-diff ./before-report ./after-report --out ./diff-report
 
 `glstage-diff` 对输入目录严格只读，对 `--out` 仅允许新建目录，并沿用与 `glstage` 相同的本地路径 / UNC 校验。输出确定性、无主机路径泄漏的 `diff.json` 与可直接粘贴到 GitHub PR 的 `pr-comment.md`，对比状态、Draco/KTX2 解码状态、错误与警告计数、全部 7 个视图 PNG 的 SHA-256 与像素统计变化，并在 `after` 报告存在解码、Meshopt、空几何或视觉风险提示时生成结构化 `repair_hints`。
 
+两份报告都有视图时，工具版本、记录的渲染环境与固定场景设置必须一致；身份信息缺失或不一致会在创建输出前返回 `2 / unable`。没有视图的加载失败报告仍可对比状态与解码恢复情况。PNG 哈希变化只说明字节不同，不能据此认定视觉缺陷。
+
 Draco 单独记录**网格**解码，KTX2 单独记录**纹理**加载/转码；声明扩展不等于实际完成解码。错误来自真实加载路径，本地解码器资源不可用归为环境问题。
 
 ## 固定条件与限制

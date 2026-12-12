@@ -28,6 +28,8 @@ async function writeSyntheticReportDir(dir, {
   ktx2Status = 'not-used',
   errors = [],
   warnings = [],
+  environment = { node: 'v22.14.0', platform: 'win32', arch: 'x64', osRelease: 'test', playwright: '1.65.2', three: '0.187.0', browserVersion: '159.0.8154.6', browserRevision: '1255', browserSha256: 'a'.repeat(64), renderer: 'SwiftShader', vendor: 'Google Inc.', webgl: 'WebGL 2.0', softwareRenderer: true },
+  settings = { width: 640, height: 640, deviceScaleFactor: 1, background: '#eeeeee' },
   includeViews = true,
   viewOverrides = {}
 } = {}) {
@@ -54,6 +56,8 @@ async function writeSyntheticReportDir(dir, {
     tool: { name: 'glstage', version: '0.1.0-preview.2' },
     status,
     exitCode,
+    environment,
+    settings,
     input: { path: path.join(dir, 'PRIVATE_model.glb'), bytes: 1024, sha256Before: assetSha, sha256After: assetSha, unchanged: true },
     decoders: {
       draco: { kind: 'mesh', status: dracoStatus, attempted: dracoStatus === 'not-used' ? 0 : 1, succeeded: dracoStatus === 'succeeded' ? 1 : 0, errors: [] },
@@ -290,4 +294,30 @@ test('--help and --version return JSON envelopes with exit code 0', () => {
   assert.equal(verRes.status, 0);
   assert.equal(verRes.json.status, 'pass');
   assert.ok(verRes.json.message);
+});
+
+test('incompatible or missing render identity cannot produce a comparable view diff', async () => {
+  const root = await mkdtemp(path.join(outputRoot, 'diff-environment-'));
+  try {
+    const beforeDir = path.join(root, 'before');
+    const report = await writeSyntheticReportDir(beforeDir);
+    const cases = [
+      { environment: { ...report.environment, renderer: 'physical GPU' } },
+      { environment: { ...report.environment, browserSha256: 'b'.repeat(64) } },
+      { settings: { ...report.settings, width: 800 } },
+      { environment: {} }
+    ];
+    for (const [index, override] of cases.entries()) {
+      const afterDir = path.join(root, `after-${index}`);
+      const out = path.join(root, `out-${index}`);
+      await writeSyntheticReportDir(afterDir, override);
+      const res = runDiff([beforeDir, afterDir, '--out', out]);
+      assert.equal(res.status, 2);
+      assert.equal(res.json.status, 'unable');
+      assert.match(res.json.errors[0].message, /render identity|render settings/);
+      await assert.rejects(stat(out), { code: 'ENOENT' });
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

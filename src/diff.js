@@ -1,5 +1,6 @@
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { localPath, sha256 } from './input.js';
 import { problem } from './report.js';
 
@@ -154,6 +155,24 @@ function deriveRepairHints(afterReport) {
 export async function compareReports(beforeDir, afterDir) {
   const before = await loadReportDir(beforeDir, 'before');
   const after = await loadReportDir(afterDir, 'after');
+
+  // View hashes need the same fixed renderer and scene to be comparable.
+  // A failed load with no views can still be compared for status/decoder recovery.
+  if (before.viewsMap.size && after.viewsMap.size) {
+    const identityFields = ['node', 'platform', 'arch', 'osRelease', 'playwright', 'three', 'browserVersion', 'browserRevision', 'browserSha256', 'renderer', 'vendor', 'webgl', 'softwareRenderer'];
+    const incompatible = identityFields.filter(field => {
+      const b = before.report.environment?.[field];
+      const a = after.report.environment?.[field];
+      return b === null || b === undefined || a === null || a === undefined || b !== a;
+    });
+    if (!before.report.tool?.version || before.report.tool.version !== after.report.tool?.version) incompatible.push('tool.version');
+    if (incompatible.length) {
+      throw problem('unsupported', `Missing or incompatible render identity: ${incompatible.join(', ')}.`);
+    }
+    if (!before.report.settings || !after.report.settings || !isDeepStrictEqual(before.report.settings, after.report.settings)) {
+      throw problem('unsupported', 'Missing or incompatible render settings.');
+    }
+  }
 
   const allViewNames = [...STANDARD_VIEWS];
   for (const name of [...before.viewsMap.keys(), ...after.viewsMap.keys()]) {

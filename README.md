@@ -56,6 +56,8 @@ npx glstage-diff ./before-report ./after-report --out ./diff-report
 
 `glstage-diff` is strictly read-only on inputs, create-only on `--out`, and enforces the same local-path / UNC guardrails as `glstage`. It writes deterministic, path-free `diff.json` and a GitHub PR-ready `pr-comment.md` comparing status, Draco/KTX2 decoder states, error/warning counts, all 7 view PNG SHA-256 hashes and pixel-stat deltas, plus structured `repair_hints` when the `after` report contains decoder, Meshopt, empty-geometry, or visual-risk findings.
 
+When both reports contain views, their tool version, recorded render environment and fixed scene settings must match; missing or incompatible identity returns `2 / unable` before creating output. A failed load without views can still be compared for status/decoder recovery. A changed PNG hash records different bytes and does not prove a visual defect.
+
 `decoders.draco` describes **mesh** decoding; `decoders.ktx2` describes **texture** loading/transcoding. Their statuses distinguish not used, pending, successful, and failed operations. An extension declaration alone does not prove decoding happened. Errors come from the actual loader/decoder path. Local decoder-resource failures are classified as environment failures.
 
 ## Fixed scene and boundaries
