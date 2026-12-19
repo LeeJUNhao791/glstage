@@ -12,6 +12,10 @@ Preview `0.1.0-preview.2`. No model service, API key, paid model, or LLM is used
 
 *Illustrative overview of the CLI flow, fixed scene boundaries, offline report bundle, and 3-state exit contract.*
 
+![15-second offline CLI walkthrough of glstage 0.1.0-preview.2 version output, UNC guardrail, missing Chromium rev 1255 boundary, and glstage-diff synthetic report comparison](docs/assets/glstage-demo.gif)
+
+*15-second offline CLI replay rendered from actual local `0.1.0-preview.2` runs (step 5 uses synthetic `report.json` fixtures; this environment lacks `chromium_headless_shell-1255`, so no live WebGL capture is shown). See the [verbatim sanitized transcript](docs/assets/glstage-demo-transcript.txt).*
+
 ## Install and run
 
 Requires Node.js 22 or newer. From a source checkout:

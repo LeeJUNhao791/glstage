@@ -1,0 +1,481 @@
+# glstage — Actual Offline CLI Execution Transcript
+# Provenance: Executed locally on Node.js v22.14.0 against glstage 0.1.0-preview.2.
+# Boundary: Host caches chromium_headless_shell-1254 only; Playwright 1.65.2 requires rev 1255.
+#           No live WebGL/7-view Chromium capture was executed offline in this sandbox.
+#           Step 5 runs glstage-diff offline on two synthetic report.json fixtures (fail -> pass).
+# Redactions: Host-specific paths replaced with <WORK_DIR>/<PLAYWRIGHT_CACHE>, timestamps normalized.
+
+
+=== 1/5 Version envelope (JSON stdout, exit 0) ===
+$ node bin/glstage.js --version
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "glstage",
+    "version": "0.1.0-preview.2"
+  },
+  "startedAt": "2026-12-19T06:00:00.000Z",
+  "finishedAt": "2026-12-19T06:00:00.000Z",
+  "status": "pass",
+  "exitCode": 0,
+  "input": {
+    "path": null,
+    "bytes": null,
+    "sha256Before": null,
+    "sha256After": null,
+    "unchanged": null
+  },
+  "environment": {
+    "node": "v22.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26300",
+    "playwright": "1.65.2",
+    "three": null,
+    "browserVersion": null,
+    "browserRevision": null,
+    "browserExecutable": null,
+    "browserSha256": null,
+    "browserCommandLine": [],
+    "renderer": null,
+    "vendor": null,
+    "webgl": null,
+    "softwareRenderer": null
+  },
+  "settings": {
+    "width": 640,
+    "height": 640,
+    "deviceScaleFactor": 1,
+    "background": "#eeeeee",
+    "cameraFov": 45,
+    "framingMargin": 1.25,
+    "pose": "initial",
+    "lights": {
+      "hemisphere": 2,
+      "key": 3,
+      "fill": 1.5
+    },
+    "chromiumArgs": [
+      "--enable-automation",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ]
+  },
+  "decoders": {
+    "draco": {
+      "kind": "mesh",
+      "status": "not-used",
+      "attempted": 0,
+      "succeeded": 0,
+      "errors": []
+    },
+    "ktx2": {
+      "kind": "texture",
+      "status": "not-used",
+      "attempted": 0,
+      "succeeded": 0,
+      "errors": []
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "network": {
+    "policy": "loopback-only",
+    "externalRequests": []
+  },
+  "errors": [],
+  "warnings": [],
+  "views": [],
+  "artifacts": {
+    "json": null,
+    "html": null
+  },
+  "message": "0.1.0-preview.2"
+}
+[exit_code=0]
+
+=== 2/5 UNC path guardrail (rejected before I/O) ===
+$ node bin/glstage.js \\server\share\model.glb --out ./out
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "glstage",
+    "version": "0.1.0-preview.2"
+  },
+  "startedAt": "2026-12-19T06:00:00.000Z",
+  "finishedAt": "2026-12-19T06:00:00.000Z",
+  "status": "unable",
+  "exitCode": 2,
+  "input": {
+    "path": null,
+    "bytes": null,
+    "sha256Before": null,
+    "sha256After": null,
+    "unchanged": null
+  },
+  "environment": {
+    "node": "v22.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26300",
+    "playwright": "1.65.2",
+    "three": null,
+    "browserVersion": null,
+    "browserRevision": null,
+    "browserExecutable": null,
+    "browserSha256": null,
+    "browserCommandLine": [],
+    "renderer": null,
+    "vendor": null,
+    "webgl": null,
+    "softwareRenderer": null
+  },
+  "settings": {
+    "width": 640,
+    "height": 640,
+    "deviceScaleFactor": 1,
+    "background": "#eeeeee",
+    "cameraFov": 45,
+    "framingMargin": 1.25,
+    "pose": "initial",
+    "lights": {
+      "hemisphere": 2,
+      "key": 3,
+      "fill": 1.5
+    },
+    "chromiumArgs": [
+      "--enable-automation",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ]
+  },
+  "decoders": {
+    "draco": {
+      "kind": "mesh",
+      "status": "not-used",
+      "attempted": 0,
+      "succeeded": 0,
+      "errors": []
+    },
+    "ktx2": {
+      "kind": "texture",
+      "status": "not-used",
+      "attempted": 0,
+      "succeeded": 0,
+      "errors": []
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "network": {
+    "policy": "loopback-only",
+    "externalRequests": []
+  },
+  "errors": [
+    {
+      "category": "unsupported",
+      "message": "Only local paths are supported; URLs and UNC shares are not."
+    }
+  ],
+  "warnings": [],
+  "views": [],
+  "artifacts": {
+    "json": null,
+    "html": null
+  }
+}
+[exit_code=2]
+
+=== 3/5 Render attempt without pinned Chromium rev 1255 ===
+$ node bin/glstage.js ./sample.glb --out ./report
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "glstage",
+    "version": "0.1.0-preview.2"
+  },
+  "startedAt": "2026-12-19T06:00:00.000Z",
+  "finishedAt": "2026-12-19T06:00:00.000Z",
+  "status": "unable",
+  "exitCode": 2,
+  "input": {
+    "path": "glb-dimension-check\\examples\\correct.glb",
+    "bytes": 764,
+    "sha256Before": "d8eb3bd871184f5712abcf75b8c3639abcc064f2f83d42a73d6c5c623957132b",
+    "sha256After": "d8eb3bd871184f5712abcf75b8c3639abcc064f2f83d42a73d6c5c623957132b",
+    "unchanged": true
+  },
+  "environment": {
+    "node": "v22.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26300",
+    "playwright": "1.65.2",
+    "three": null,
+    "browserVersion": null,
+    "browserRevision": null,
+    "browserExecutable": null,
+    "browserSha256": null,
+    "browserCommandLine": [],
+    "renderer": null,
+    "vendor": null,
+    "webgl": null,
+    "softwareRenderer": null
+  },
+  "settings": {
+    "width": 640,
+    "height": 640,
+    "deviceScaleFactor": 1,
+    "background": "#eeeeee",
+    "cameraFov": 45,
+    "framingMargin": 1.25,
+    "pose": "initial",
+    "lights": {
+      "hemisphere": 2,
+      "key": 3,
+      "fill": 1.5
+    },
+    "chromiumArgs": [
+      "--enable-automation",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ]
+  },
+  "decoders": {
+    "draco": {
+      "kind": "mesh",
+      "status": "not-used",
+      "attempted": 0,
+      "succeeded": 0,
+      "errors": []
+    },
+    "ktx2": {
+      "kind": "texture",
+      "status": "not-used",
+      "attempted": 0,
+      "succeeded": 0,
+      "errors": []
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "network": {
+    "policy": "loopback-only",
+    "externalRequests": []
+  },
+  "errors": [
+    {
+      "category": "environment",
+      "message": "browserType.launch: Executable doesn't exist at <PLAYWRIGHT_CACHE>\\chromium_headless_shell-1255\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+    }
+  ],
+  "warnings": [],
+  "views": [],
+  "artifacts": {
+    "json": "report.json",
+    "html": "report.html"
+  }
+}
+[exit_code=2]
+
+=== 4/5 Offline diff help (no Chromium required) ===
+$ node bin/glstage-diff.js --help
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "glstage-diff",
+    "version": "0.1.0-preview.2"
+  },
+  "status": "pass",
+  "exitCode": 0,
+  "message": "Usage: glstage-diff <before-report-dir> <after-report-dir> --out <new-directory>. Offline comparison emitting diff.json and pr-comment.md.",
+  "errors": []
+}
+[exit_code=0]
+
+=== 5/5 Offline 7-view diff on synthetic reports (Draco fail -> pass) ===
+$ node bin/glstage-diff.js ./before-report ./after-report --out ./diff-out
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "glstage-diff",
+    "version": "0.1.0-preview.2"
+  },
+  "status": "pass",
+  "exitCode": 0,
+  "artifacts": {
+    "json": "diff.json",
+    "markdown": "pr-comment.md"
+  },
+  "diff": {
+    "schemaVersion": 1,
+    "tool": "glstage-diff",
+    "status": {
+      "before": "fail",
+      "after": "pass",
+      "transition": "fail -> pass",
+      "changed": true
+    },
+    "exitCode": {
+      "before": 1,
+      "after": 0,
+      "changed": true
+    },
+    "asset": {
+      "beforeSha256": "0ecc2a75025d41ed5e86d915bfa47a8a2514aafa61c948f98d0f0e613d506eaf",
+      "afterSha256": "192904d2905e42d303395327bd76bcbcc021558410f4b6d4e26c0f4f13863282",
+      "changed": true
+    },
+    "decoders": {
+      "draco": {
+        "before": "failed",
+        "after": "succeeded",
+        "changed": true
+      },
+      "ktx2": {
+        "before": "not-used",
+        "after": "not-used",
+        "changed": false
+      }
+    },
+    "errors": {
+      "beforeCount": 1,
+      "afterCount": 0,
+      "delta": -1
+    },
+    "warnings": {
+      "beforeCount": 0,
+      "afterCount": 0,
+      "delta": 0
+    },
+    "integrityWarnings": [],
+    "summary": {
+      "changedViews": 0,
+      "unchangedViews": 0,
+      "addedViews": 7,
+      "removedViews": 0,
+      "missingViews": 0
+    },
+    "views": [
+      {
+        "name": "front",
+        "beforeSha256": null,
+        "afterSha256": "6a6325e71e98cac84e6e9aa058759d92d1f0a158839f24eaddf870d6efc11767",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.31,
+          "darkFraction": 0.12
+        },
+        "pixelStatsDelta": null
+      },
+      {
+        "name": "back",
+        "beforeSha256": null,
+        "afterSha256": "7e11fcc456120fdc01c288e30494a2dbcf3fc64c243446c4ece69995ffeb6510",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.25,
+          "darkFraction": 0.1
+        },
+        "pixelStatsDelta": null
+      },
+      {
+        "name": "left",
+        "beforeSha256": null,
+        "afterSha256": "3f84e70dff4241111ca7ad18ffd6372a89bb122c42c8eca8f763deb90206e259",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.25,
+          "darkFraction": 0.1
+        },
+        "pixelStatsDelta": null
+      },
+      {
+        "name": "right",
+        "beforeSha256": null,
+        "afterSha256": "d05933d74829724ff35df6bf9a2916c02a7dd9af8e4af541041270e76765565e",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.25,
+          "darkFraction": 0.1
+        },
+        "pixelStatsDelta": null
+      },
+      {
+        "name": "top",
+        "beforeSha256": null,
+        "afterSha256": "5f2e665c75f6b7740e9790fdbd3163e3b8d11ef5d654671273febd33abc6b99a",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.25,
+          "darkFraction": 0.1
+        },
+        "pixelStatsDelta": null
+      },
+      {
+        "name": "bottom",
+        "beforeSha256": null,
+        "afterSha256": "0e338b5322b79e7861fc149d7eb1e497d085554017b6df7b23e123fe1e05c331",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.25,
+          "darkFraction": 0.1
+        },
+        "pixelStatsDelta": null
+      },
+      {
+        "name": "isometric",
+        "beforeSha256": null,
+        "afterSha256": "ea8ef6e8fddfe435b8cccb34caaacf9dcff736c45c4f8d292de4c2a22d6e75a6",
+        "status": "added",
+        "beforePixelStats": null,
+        "afterPixelStats": {
+          "foregroundFraction": 0.25,
+          "darkFraction": 0.1
+        },
+        "pixelStatsDelta": null
+      }
+    ],
+    "repair_hints": []
+  },
+  "errors": []
+}
+[exit_code=0]
+
+=== Generated ./diff-out/pr-comment.md (verbatim) ===
+## glstage 7-View Comparison
+
+| Metric | Before | After | Change |
+| --- | --- | --- | --- |
+| Status | `fail` | `pass` | `fail -> pass` |
+| Exit code | 1 | 0 | changed |
+| Asset SHA-256 | `0ecc2a75025d` | `192904d2905e` | changed |
+| Draco decoder | `failed` | `succeeded` | changed |
+| KTX2 decoder | `not-used` | `not-used` | unchanged |
+| Errors | 1 | 0 | -1 |
+| Warnings | 0 | 0 | 0 |
+
+### Views (7 Fixed Angles)
+
+| View | Before SHA-256 | After SHA-256 | Change | Foreground Δ | Dark Δ |
+| --- | --- | --- | --- | --- | --- |
+| `front` | `none` | `6a6325e71e98` | added | n/a | n/a |
+| `back` | `none` | `7e11fcc45612` | added | n/a | n/a |
+| `left` | `none` | `3f84e70dff42` | added | n/a | n/a |
+| `right` | `none` | `d05933d74829` | added | n/a | n/a |
+| `top` | `none` | `5f2e665c75f6` | added | n/a | n/a |
+| `bottom` | `none` | `0e338b5322b7` | added | n/a | n/a |
+| `isometric` | `none` | `ea8ef6e8fddf` | added | n/a | n/a |
+
+Summary: 0 changed, 0 unchanged, 7 added, 0 removed, 0 missing.
+
+_Generated offline by `glstage-diff`. Pixel statistics have no visual baseline and are risk hints only._

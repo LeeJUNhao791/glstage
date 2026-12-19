@@ -12,6 +12,10 @@
 
 *示意图：展示 CLI 流程、固定场景条件、离线报告目录结构与三态退出码（非实机渲染截图）。*
 
+![glstage 0.1.0-preview.2 15 秒离线命令行演示：版本信封、UNC 路径拦截、缺少 Chromium rev 1255 的诚实边界及 glstage-diff 合成报告对比](docs/assets/glstage-demo.gif)
+
+*15 秒离线命令行回放由本地 `0.1.0-preview.2` 真实运行输出渲染生成（步骤 5 使用合成 `report.json` 夹具；当前环境缺少 `chromium_headless_shell-1255`，未进行实时 WebGL 截图）。完整脱敏逐字记录见 [glstage-demo-transcript.txt](docs/assets/glstage-demo-transcript.txt)。*
+
 ## 安装和运行
 
 需要 Node.js 22 及以上。从源码运行：
