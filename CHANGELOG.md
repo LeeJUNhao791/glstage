@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.0] - 2026-12-29
+
+- Promoted `glstage` and `glstage-diff` from `0.1.0-preview.2` to stable `0.1.0` (`package.json`, `package-lock.json`, CLI `--version`, and CI tarball checks), preserving all fixed-scene, software-rendering, and non-sandbox boundaries.
+- Consolidated post-preview improvements: 15-second offline CLI demo GIF (`docs/assets/glstage-demo.gif`), sanitized transcript (`docs/assets/glstage-demo-transcript.txt`), and community guidelines (`CODE_OF_CONDUCT.md` and GitHub templates; #4).
+- Updated `README.md`, `README.zh-CN.md`, and `SECURITY.md` release badges, tarball install commands, and stable release wording while preserving exact equal-line bilingual README parity.
+
 ## 0.1.0-preview.2 — 2026-12-12
 
 - Added offline 7-view PR comparison CLI `glstage-diff` (`bin/glstage-diff.js`, `src/diff.js`) with synthetic unit tests (`test/diff.test.js`), generating deterministic `diff.json` and GitHub PR-ready `pr-comment.md` with decoder/view SHA-256 diffs and structured `repair_hints`.

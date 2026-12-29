@@ -1,12 +1,12 @@
 # glstage
 
 [![CI](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/glstage?include_prereleases)](https://github.com/LeeJUNhao791/glstage/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/glstage)](https://github.com/LeeJUNhao791/glstage/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 用固定的无头 Chromium 和 Three.js 场景渲染本地自包含 GLB，输出 7 个方向的 PNG、JSON 结果和可离线打开的 HTML 报告。
 
-当前为 `0.1.0-preview.2` 预览版，不使用模型 API、付费服务或 LLM。[English](README.md)
+当前为稳定版 `0.1.0`，不使用模型 API、付费服务或 LLM。[English](README.md)
 
 ![glstage 本地 CLI 边界、固定无头 Chromium + Three.js 场景、7 视图离线报告结构与三态退出码示意图](docs/assets/glstage-demo.svg)
 
@@ -29,7 +29,7 @@ node bin/glstage.js ./model.glb --out ./model-report
 从尚未发布的安装包运行：
 
 ```sh
-npm install /path/to/glstage-0.1.0-preview.2.tgz
+npm install /path/to/glstage-0.1.0.tgz
 npx playwright install chromium --only-shell
 npx glstage ./model.glb --out ./model-report
 ```
@@ -74,7 +74,7 @@ Draco 单独记录**网格**解码，KTX2 单独记录**纹理**加载/转码；
 - 不支持的必需扩展返回 `unable`；未知可选扩展提示风险。此工具不代替完整 glTF 结构验证器。
 - 无基线的像素统计仅为风险提示，黑色、无纹理、透明或低对比材质不会仅因外观统计而失败。没有可渲染几何的场景属于内容失败。
 - `pass` 不保证作者预期外观、全部 shader/材质问题、动画播放、真实尺寸、其他引擎/浏览器、移动设备或硬件驱动表现。场景没有环境贴图，反射/透射材质可能与作者预期展示不同。
-- 浏览器网络被限制到单次运行的本地源与嵌入资源，服务只暴露允许的包内资源和资产字节。预览版不提供面向恶意资产的安全隔离能力。
+- 浏览器网络被限制到单次运行的本地源与嵌入资源，服务只暴露允许的包内资源和资产字节。本工具不提供面向恶意资产的安全隔离能力。
 
 [真实 GLB 试用案例与复现步骤](docs/real-asset-trial.zh-CN.md)。
 

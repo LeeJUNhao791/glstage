@@ -1,12 +1,12 @@
 # glstage
 
 [![CI](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/glstage/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/glstage?include_prereleases)](https://github.com/LeeJUNhao791/glstage/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/glstage)](https://github.com/LeeJUNhao791/glstage/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Render a local, self-contained GLB in a fixed headless Chromium + Three.js scene. Keep seven PNG views, a JSON result, and an HTML report that opens offline.
 
-Preview `0.1.0-preview.2`. No model service, API key, paid model, or LLM is used. [中文说明](README.zh-CN.md).
+Stable release `0.1.0`. No model service, API key, paid model, or LLM is used. [中文说明](README.zh-CN.md).
 
 ![Illustrative diagram of the glstage local CLI guardrails, fixed headless Chromium + Three.js scene, seven-view offline report bundle, and 3-state exit contract](docs/assets/glstage-demo.svg)
 
@@ -29,7 +29,7 @@ node bin/glstage.js ./model.glb --out ./model-report
 For an unpublished tarball:
 
 ```sh
-npm install /path/to/glstage-0.1.0-preview.2.tgz
+npm install /path/to/glstage-0.1.0.tgz
 npx playwright install chromium --only-shell
 npx glstage ./model.glb --out ./model-report
 ```
@@ -74,7 +74,7 @@ When both reports contain views, their tool version, recorded render environment
 - Unknown optional extensions produce a warning; unknown required extensions return `unable`. This is not a complete glTF schema validator.
 - Pixel statistics have no reference baseline and are risk hints only. Black, untextured, transparent, or low-contrast material is never rejected just for its color/statistics. A load with no renderable geometry is a content failure.
 - A pass does not verify intended appearance, every shader/material problem, animation playback, physical dimensions, other browsers/engines, mobile devices, or hardware drivers. Fixed lighting has no environment map, so some reflective/transmissive assets can appear different from their intended presentation.
-- The network guard blocks all origins except the per-run loopback origin and embedded resources. Only allowlisted package resources and asset bytes are served. Do not expose this service to a network. This preview is not a security sandbox for hostile or oversized assets.
+- The network guard blocks all origins except the per-run loopback origin and embedded resources. Only allowlisted package resources and asset bytes are served. Do not expose this service to a network. This release is not a security sandbox for hostile or oversized assets.
 
 [Real GLB trial and reproduction steps](docs/real-asset-trial.md).
 
